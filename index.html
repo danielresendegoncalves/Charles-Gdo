@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Charles - Gestão de Oportunidades</title>
+<meta name="theme-color" content="#141210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Charles">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tela-login" class="login" hidden>
+ <form id="fLogin" class="login-box">
+  <h1>Charles</h1>
+  <p class="sub">Gestão de Oportunidades</p>
+  <div id="campoNome" hidden><label for="lNome">Seu nome</label><input id="lNome" autocomplete="name"></div>
+  <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" required>
+  <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" minlength="6" required>
+  <button class="pri" type="submit" id="bEntrar">Entrar</button>
+  <button type="button" class="link" id="bTroca">Primeiro acesso? Criar meu login</button>
+  <button type="button" class="link" id="bEsqueci">Esqueci minha senha</button>
+  <p class="msg" id="lMsg"></p>
+ </form>
+</div>
+
+<div id="tela-espera" class="login" hidden>
+ <div class="login-box">
+  <h1>Quase lá</h1>
+  <p>Seu login foi criado. Agora o gestor precisa liberar seu acesso no Charles. Assim que ele liberar, esta tela abre sozinha.</p>
+  <button type="button" id="bSair2">Sair</button>
+ </div>
+</div>
+
+<div id="app" hidden>
+ <header>
+  <div class="wrap top">
+   <h1>Charles <span>·</span> <small>Gestão de Oportunidades</small></h1>
+   <div class="who"><span id="quem"></span><button type="button" id="bSair">Sair</button></div>
+  </div>
+  <nav class="wrap tabs" id="tabs">
+   <button type="button" data-v="clientes" class="on">Clientes</button>
+   <button type="button" data-v="equipe" data-g>Equipe</button>
+   <button type="button" data-v="arquivos" data-g>Arquivos</button>
+  </nav>
+  <div class="wrap"><div class="stats" id="stats"></div></div>
+ </header>
+
+ <main class="wrap" id="v-clientes">
+  <div class="bar">
+   <input id="q" type="search" placeholder="Buscar cliente, telefone ou anotação">
+   <select id="fAt" aria-label="Filtrar por colaborador" data-g></select>
+   <button type="button" id="bNovo">+ Nova demanda</button>
+   <button type="button" class="acc" id="bPdf" data-g>Relatório PDF</button>
+  </div>
+  <div class="grid">
+   <div class="list" id="list"><div class="empty">Carregando…</div></div>
+   <div class="card" id="card"><div class="empty">Escolha um cliente na lista.</div></div>
+  </div>
+ </main>
+
+ <main class="wrap" id="v-equipe" hidden>
+  <h2>Equipe</h2>
+  <p class="note">Quem cria o login entra como colaborador aguardando liberação. Libere, defina o papel ou bloqueie o acesso.</p>
+  <div class="list" id="equipe"></div>
+ </main>
+
+ <main class="wrap" id="v-arquivos" hidden>
+  <h2>Arquivos dos gestores</h2>
+  <p class="note">Ficam guardados na nuvem e só gestores veem.</p>
+  <label class="up"><input type="file" id="upl" multiple hidden><span>Enviar arquivos</span></label>
+  <div class="list" id="arqs"></div>
+ </main>
+</div>
+
+<dialog id="dNovo"><form id="fNovo">
+ <h3>Nova demanda</h3>
+ <label for="nNome">Nome do cliente</label><input id="nNome" required>
+ <div class="two">
+  <div><label for="nTel">Telefone</label><input id="nTel" inputmode="tel"></div>
+  <div><label for="nCpf">CPF</label><input id="nCpf" inputmode="numeric"></div>
+ </div>
+ <div class="two">
+  <div><label for="nSeg">Segmento</label><input id="nSeg" list="segs" placeholder="Automóvel, Vida, Viagem…"></div>
+  <div><label for="nOri">Origem</label><input id="nOri" value="GDO Porto"></div>
+ </div>
+ <div id="nAtBox"><label for="nAt">Colaborador responsável</label><select id="nAt"></select></div>
+ <label for="nObs">Detalhes da demanda</label><textarea id="nObs"></textarea>
+ <div class="actions"><button class="pri" type="submit">Salvar demanda</button><button type="button" data-close>Cancelar</button></div>
+</form></dialog>
+
+<dialog id="dPdf"><form id="fPdf">
+ <h3>Relatório em PDF</h3>
+ <div class="two">
+  <div><label for="rDe">De</label><input id="rDe" type="date"></div>
+  <div><label for="rAte">Até</label><input id="rAte" type="date"></div>
+ </div>
+ <div class="chips" id="rPre"><button type="button" data-d="7">Últimos 7 dias</button><button type="button" data-d="30">Últimos 30 dias</button><button type="button" data-d="0">Tudo</button></div>
+ <label for="rAt">Colaborador</label><select id="rAt"></select>
+ <div class="actions"><button class="acc" type="submit">Gerar PDF</button><button type="button" data-close>Cancelar</button></div>
+ <p class="note" id="rMsg"></p>
+</form></dialog>
+
+<datalist id="segs"></datalist>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
