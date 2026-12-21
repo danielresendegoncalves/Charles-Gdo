@@ -22,7 +22,9 @@ const S = { eu: null, perfis: [], cli: [], notas: [], sel: null, f: 'all', res: 
 const gestor = () => S.eu?.papel === 'gestor' && S.eu?.ativo;
 const nomeDe = id => S.perfis.find(p => p.id === id)?.nome || (id === S.eu?.id ? S.eu.nome : '');
 const SUB = CHARLES.corretora || 'Sistema da Corretora';
+$('hero').dataset.marca = SUB.split(' ')[0];
 document.querySelectorAll('[data-sub]').forEach(el => el.textContent = SUB);
+if (CHARLES.logo) { document.documentElement.style.setProperty('--logo', `url("${CHARLES.logo}")`); document.documentElement.classList.add('tem-logo'); }
 $('segs').innerHTML = SEGS.map(s => `<option>${esc(s)}</option>`).join('');
 
 /* ---------- LOGIN ---------- */
@@ -247,14 +249,25 @@ const MODS = [
 ];
 const meus = () => MODS.filter(m => !m.g || gestor());
 function inicio() {
-  const h = new Date().getHours();
+  const agora = new Date(), h = agora.getHours();
+  $('hoje').textContent = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('ola').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${(S.eu?.nome || '').split(' ')[0]}`;
-  const semRet = S.cli.filter(c => estado(c) === 'none').length;
-  const extra = { oportunidades: S.cli.length ? `${S.cli.length} clientes${gestor() ? '' : ' com você'} · ${semRet} sem retorno` : '', equipe: (() => { const n = S.perfis.filter(p => !p.ativo).length; return n ? `${n} aguardando liberação` : ''; })() };
-  $('mods').innerHTML = meus().map(m => `<a class="mod ${m.pronto ? '' : 'off'}" href="#${m.id}">
+  const c = { ok: 0, bad: 0, wait: 0, back: 0, none: 0 }; S.cli.forEach(x => c[estado(x)]++);
+  const espera = S.perfis.filter(p => !p.ativo).length;
+  const k = gestor()
+    ? [['Clientes', S.cli.length, 'oportunidades'], ['Sem retorno', c.none, 'oportunidades'], ['Deu certo', c.ok, 'oportunidades'], ['Aguardando liberação', espera, 'equipe']]
+    : [['Meus clientes', S.cli.length, 'oportunidades'], ['Sem retorno', c.none, 'oportunidades'], ['Retornar depois', c.back, 'oportunidades']];
+  $('kpis').innerHTML = k.map(([t, v, l]) => `<a class="kpi" href="#${l}"><b>${v}</b><small>${esc(t)}</small></a>`).join('');
+  const tot = S.cli.length || 1, seg = [['ok', 'Deu certo'], ['back', 'Retornar'], ['wait', 'Não respondeu'], ['bad', 'Deu errado'], ['none', 'Sem retorno']];
+  $('destaque').innerHTML = `<span class="ico" aria-hidden="true">◎</span>
+    <span class="dt"><b>Gestão de Oportunidades</b><span class="d">Clientes do GDO da Porto, retornos e relatório em PDF.</span></span>
+    <span class="barra" aria-hidden="true">${seg.map(([s]) => c[s] ? `<i class="s-${s}" style="width:${c[s] / tot * 100}%"></i>` : '').join('')}</span>
+    <span class="leg">${seg.map(([s, t]) => `<span><i class="s-${s}"></i>${c[s]} ${t}</span>`).join('')}</span>
+    <span class="abrir">Abrir →</span>`;
+  $('mods').innerHTML = meus().filter(m => m.id !== 'oportunidades').map(m => `<a class="mod ${m.pronto ? '' : 'off'}" href="#${m.id}">
     <span class="ico" aria-hidden="true">${m.ico}</span>
-    <span class="t"><b>${esc(m.nome)}</b>${m.pronto ? '' : '<span class="tag">Em breve</span>'}${m.g ? '<span class="tag">Gestores</span>' : ''}</span>
-    <span class="d">${esc(m.desc)}</span>${extra[m.id] ? `<span class="x">${esc(extra[m.id])}</span>` : ''}</a>`).join('');
+    <span class="t"><b>${esc(m.nome)}</b>${m.pronto ? '' : '<span class="tag">Em breve</span>'}</span>
+    <span class="d">${esc(m.desc)}</span>${m.id === 'equipe' && espera ? `<span class="x">${espera} aguardando liberação</span>` : ''}</a>`).join('');
 }
 function rota() {
   if (!S.eu?.ativo) return;
