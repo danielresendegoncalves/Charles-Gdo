@@ -22,9 +22,8 @@ const S = { eu: null, perfis: [], cli: [], notas: [], sel: null, f: 'all', res: 
 const gestor = () => S.eu?.papel === 'gestor' && S.eu?.ativo;
 const nomeDe = id => S.perfis.find(p => p.id === id)?.nome || (id === S.eu?.id ? S.eu.nome : '');
 const SUB = CHARLES.corretora || 'Sistema da Corretora';
-$('hero').dataset.marca = SUB.split(' ')[0];
 document.querySelectorAll('[data-sub]').forEach(el => el.textContent = SUB);
-if (CHARLES.logo) { document.documentElement.style.setProperty('--logo', `url("${CHARLES.logo}")`); document.documentElement.classList.add('tem-logo'); }
+if (CHARLES.logo) document.querySelectorAll('.login-logo').forEach(i => i.src = CHARLES.logo); else document.querySelectorAll('.login-logo').forEach(i => i.remove());
 $('segs').innerHTML = SEGS.map(s => `<option>${esc(s)}</option>`).join('');
 
 /* ---------- LOGIN ---------- */
@@ -152,7 +151,7 @@ function preencheSelects() {
 }
 function stats() {
   const c = { all: S.cli.length, ok: 0, bad: 0, wait: 0, back: 0, none: 0 }; S.cli.forEach(x => c[estado(x)]++);
-  const it = [['all', 'Clientes', 'var(--acc)'], ['none', 'Sem retorno', '#a59d93'], ['ok', 'Deu certo', '#5cc68a'], ['bad', 'Deu errado', '#ff7a62'], ['wait', 'Não respondeu', '#e0b84a']];
+  const it = [['all', 'Clientes', 'var(--acc)'], ['none', 'Sem retorno', '#b9cdd3'], ['ok', 'Deu certo', '#5cc68a'], ['bad', 'Deu errado', '#ff7a62'], ['wait', 'Não respondeu', '#e0b84a']];
   $('stats').innerHTML = it.map(([k, t, col]) => `<button type="button" class="stat ${S.f === k ? 'on' : ''}" data-f="${k}"><b>${c[k]}</b><small><i style="background:${col}"></i>${t}${k === 'wait' && c.back ? ` · ${c.back} retornar` : ''}</small></button>`).join('');
 }
 function filtrados() {

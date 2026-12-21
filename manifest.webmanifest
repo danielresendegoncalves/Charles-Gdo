@@ -1,11 +1,11 @@
 {
-  "name": "Charles - DBoa Seguros",
+  "name": "Charles - D'boa Seguros",
   "short_name": "Charles",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#141210",
-  "theme_color": "#141210",
+  "background_color": "#1c5b6f",
+  "theme_color": "#1c5b6f",
   "lang": "pt-BR",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
