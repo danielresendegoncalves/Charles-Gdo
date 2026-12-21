@@ -1,4 +1,5 @@
-// Charles - Gestão de Oportunidades
+// Charles - Sistema da Corretora
+// Tela inicial com os módulos. Gestão de Oportunidades é o primeiro módulo pronto.
 {
 const RES = {
   ok:   { t: 'Deu certo (Emitido)',  c: 'ok',   rgb: [31,122,69] },
@@ -20,6 +21,10 @@ const toast = t => { const d = document.createElement('div'); d.className = 'toa
 const S = { eu: null, perfis: [], cli: [], notas: [], sel: null, f: 'all', res: null, mot: null, canais: [] };
 const gestor = () => S.eu?.papel === 'gestor' && S.eu?.ativo;
 const nomeDe = id => S.perfis.find(p => p.id === id)?.nome || (id === S.eu?.id ? S.eu.nome : '');
+const SUB = CHARLES.corretora || 'Sistema da Corretora';
+$('hero').dataset.marca = SUB.split(' ')[0];
+document.querySelectorAll('[data-sub]').forEach(el => el.textContent = SUB);
+if (CHARLES.logo) { document.documentElement.style.setProperty('--logo', `url("${CHARLES.logo}")`); document.documentElement.classList.add('tem-logo'); }
 $('segs').innerHTML = SEGS.map(s => `<option>${esc(s)}</option>`).join('');
 
 /* ---------- LOGIN ---------- */
@@ -97,6 +102,7 @@ async function iniciar(user) {
     mostra('app');
     $('quem').textContent = `${S.eu.nome} · ${gestor() ? 'Gestor master' : 'Colaborador'}`;
     document.querySelectorAll('[data-g]').forEach(el => el.hidden = !gestor());
+    rota();
     await carregar();
     escutar();
   } finally { iniciando = false; }
@@ -114,7 +120,7 @@ async function carregar() {
   ]);
   if (c.error || n.error) toast('Não foi possível carregar os dados');
   S.perfis = p.data || []; S.cli = c.data || []; S.notas = n.data || [];
-  preencheSelects(); render(); if (S.sel) card(); if (gestor()) equipe();
+  preencheSelects(); render(); if (S.sel) card(); if (gestor()) equipe(); inicio();
 }
 function escutar() {
   S.canais.forEach(ch => sb.removeChannel(ch));
@@ -166,7 +172,7 @@ function lista() {
     return `<button type="button" class="row ${S.sel === c.id ? 'sel' : ''}" data-id="${esc(c.id)}"><span class="n">${esc(c.nome)}</span>${pill(estado(c))}<span class="m">${esc([c.segmento || 'Sem segmento', gestor() ? (nomeDe(c.atendente_id) || 'Sem responsável') : '', c.origem].filter(Boolean).join(' · '))}${u ? ' · ' + esc(dOnly(u.criado_em)) : ''}</span></button>`;
   }).join('') : `<div class="empty">${S.cli.length ? 'Nenhum cliente com esse filtro.' : gestor() ? 'Nenhum cliente ainda. Use "+ Nova demanda".' : 'Nenhum cliente foi transferido para você ainda.'}</div>`;
 }
-const render = () => { stats(); lista(); };
+const render = () => { stats(); lista(); if (!$('v-inicio').hidden) inicio(); };
 function card() {
   const c = S.cli.find(x => x.id === S.sel);
   if (!c) { $('card').innerHTML = '<div class="empty">Escolha um cliente na lista.</div>'; return; }
@@ -230,15 +236,55 @@ $('fNovo').addEventListener('submit', async e => {
   $('dNovo').close(); S.sel = data.id; toast('Demanda criada'); await carregar();
 });
 
-/* ---------- ABAS ---------- */
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-v]'); if (!b) return;
-  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  for (const v of ['clientes', 'equipe', 'arquivos']) $('v-' + v).hidden = v !== b.dataset.v;
-  $('stats').parentElement.hidden = b.dataset.v !== 'clientes';
-  if (b.dataset.v === 'equipe') equipe();
-  if (b.dataset.v === 'arquivos') arquivos();
-});
+/* ---------- MÓDULOS E NAVEGAÇÃO ---------- */
+// pronto: abre de verdade. Os outros mostram o que vai ter (protótipo).
+const MODS = [
+  { id: 'oportunidades', nome: 'Gestão de Oportunidades', ico: '◎', desc: 'Clientes do GDO da Porto, retornos e relatório em PDF.', pronto: true, view: 'clientes' },
+  { id: 'treinamentos', nome: 'Treinamentos', ico: '▶', desc: 'Cursos, vídeos e trilhas por produto para a equipe.', itens: ['Vídeos e materiais por produto (Auto, Vida, Residencial…)', 'Trilha de integração para quem acabou de chegar', 'Progresso de cada colaborador e certificado ao concluir', 'Gestor publica um treinamento novo em poucos cliques'] },
+  { id: 'rh', nome: 'RH', ico: '☺', desc: 'Pedidos, férias, documentos e dados de cada colaborador.', itens: ['Colaborador pede férias, folga ou abre uma solicitação', 'Gestor aprova ou recusa e o colaborador é avisado', 'Documentos do colaborador guardados na nuvem (contrato, holerite)', 'Aniversários e tempo de casa da equipe'] },
+  { id: 'financeiro', nome: 'Financeiro', ico: '$', desc: 'Comissões, contas a pagar e a receber e fluxo de caixa.', g: true, itens: ['Comissões recebidas por seguradora e por produto', 'Contas a pagar e a receber com vencimentos', 'Fluxo de caixa do mês e comparação com meses anteriores', 'Comissão de cada colaborador sobre o que ele vendeu'] },
+  { id: 'comunicados', nome: 'Comunicados', ico: '✉', desc: 'Avisos da gestão, metas e campanhas para todos.', itens: ['Gestor publica um aviso e todo mundo vê ao entrar no Charles', 'Metas do mês e campanhas das seguradoras', 'Marcar como lido, para saber quem já viu'] },
+  { id: 'equipe', nome: 'Equipe e acessos', ico: '☷', desc: 'Liberar, bloquear e definir o papel de quem usa o Charles.', g: true, pronto: true, view: 'equipe' },
+  { id: 'arquivos', nome: 'Arquivos', ico: '▤', desc: 'Arquivos dos gestores guardados na nuvem.', g: true, pronto: true, view: 'arquivos' },
+];
+const meus = () => MODS.filter(m => !m.g || gestor());
+function inicio() {
+  const agora = new Date(), h = agora.getHours();
+  $('hoje').textContent = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('ola').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${(S.eu?.nome || '').split(' ')[0]}`;
+  const c = { ok: 0, bad: 0, wait: 0, back: 0, none: 0 }; S.cli.forEach(x => c[estado(x)]++);
+  const espera = S.perfis.filter(p => !p.ativo).length;
+  const k = gestor()
+    ? [['Clientes', S.cli.length, 'oportunidades'], ['Sem retorno', c.none, 'oportunidades'], ['Deu certo', c.ok, 'oportunidades'], ['Aguardando liberação', espera, 'equipe']]
+    : [['Meus clientes', S.cli.length, 'oportunidades'], ['Sem retorno', c.none, 'oportunidades'], ['Retornar depois', c.back, 'oportunidades']];
+  $('kpis').innerHTML = k.map(([t, v, l]) => `<a class="kpi" href="#${l}"><b>${v}</b><small>${esc(t)}</small></a>`).join('');
+  const tot = S.cli.length || 1, seg = [['ok', 'Deu certo'], ['back', 'Retornar'], ['wait', 'Não respondeu'], ['bad', 'Deu errado'], ['none', 'Sem retorno']];
+  $('destaque').innerHTML = `<span class="ico" aria-hidden="true">◎</span>
+    <span class="dt"><b>Gestão de Oportunidades</b><span class="d">Clientes do GDO da Porto, retornos e relatório em PDF.</span></span>
+    <span class="barra" aria-hidden="true">${seg.map(([s]) => c[s] ? `<i class="s-${s}" style="width:${c[s] / tot * 100}%"></i>` : '').join('')}</span>
+    <span class="leg">${seg.map(([s, t]) => `<span><i class="s-${s}"></i>${c[s]} ${t}</span>`).join('')}</span>
+    <span class="abrir">Abrir →</span>`;
+  $('mods').innerHTML = meus().filter(m => m.id !== 'oportunidades').map(m => `<a class="mod ${m.pronto ? '' : 'off'}" href="#${m.id}">
+    <span class="ico" aria-hidden="true">${m.ico}</span>
+    <span class="t"><b>${esc(m.nome)}</b>${m.pronto ? '' : '<span class="tag">Em breve</span>'}</span>
+    <span class="d">${esc(m.desc)}</span>${m.id === 'equipe' && espera ? `<span class="x">${espera} aguardando liberação</span>` : ''}</a>`).join('');
+}
+function rota() {
+  if (!S.eu?.ativo) return;
+  const m = meus().find(x => x.id === location.hash.slice(1));
+  $('titMod').textContent = m ? m.nome : SUB;
+  $('tabs').hidden = !m;
+  $('statsBox').hidden = m?.id !== 'oportunidades';
+  $('v-inicio').hidden = !!m;
+  for (const v of ['clientes', 'equipe', 'arquivos']) $('v-' + v).hidden = m?.view !== v;
+  $('v-modulo').hidden = !m || m.pronto;
+  if (!m) inicio();
+  else if (!m.pronto) $('breve').innerHTML = `<span class="ico" aria-hidden="true">${m.ico}</span><h2>${esc(m.nome)}</h2><p class="note">Este módulo ainda está sendo preparado. Quando ficar pronto, vai ter:</p><ul>${m.itens.map(i => `<li>${esc(i)}</li>`).join('')}</ul><a class="btn" href="#inicio">Voltar para o início</a>`;
+  else if (m.view === 'equipe') equipe();
+  else if (m.view === 'arquivos') arquivos();
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', rota);
 
 /* ---------- EQUIPE (gestor) ---------- */
 function equipe() {

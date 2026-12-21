@@ -1,6 +1,14 @@
-# Charles - Gestão de Oportunidades
+# Charles - DBoa Seguros
 
-App web (instalável no celular) para a equipe registrar o retorno dos clientes vindos do GDO da Porto.
+App web (instalável no celular) com todos os módulos da corretora. Depois do login abre a tela inicial com os módulos:
+
+- **Gestão de Oportunidades** (pronto): retorno dos clientes vindos do GDO da Porto.
+- **Equipe e acessos** e **Arquivos** (prontos, só gestores).
+- **Treinamentos, RH, Financeiro, Comunicados**: em breve (protótipo mostra o que vai ter).
+
+O subnome embaixo de "Charles" fica em `config.js` (`corretora`).
+
+## Gestão de Oportunidades
 
 - **Gestor master:** vê tudo, transfere clientes, libera a equipe, gera o relatório em PDF e guarda arquivos na nuvem.
 - **Colaborador:** vê só os clientes transferidos para ele e registra os retornos.

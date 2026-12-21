@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Charles - Gestão de Oportunidades</title>
+<title>Charles - DBoa Seguros</title>
 <meta name="theme-color" content="#141210">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Charles">
@@ -17,7 +17,7 @@
 <div id="tela-login" class="login" hidden>
  <form id="fLogin" class="login-box">
   <h1>Charles</h1>
-  <p class="sub">Gestão de Oportunidades</p>
+  <p class="sub" data-sub>DBoa Seguros</p>
   <div id="campoNome" hidden><label for="lNome">Seu nome</label><input id="lNome" autocomplete="name"></div>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" minlength="6" required>
@@ -39,18 +39,32 @@
 <div id="app" hidden>
  <header>
   <div class="wrap top">
-   <h1>Charles <span>·</span> <small>Gestão de Oportunidades</small></h1>
+   <h1><a href="#inicio" class="marca">Charles</a> <span>·</span> <small id="titMod">DBoa Seguros</small></h1>
    <div class="who"><span id="quem"></span><button type="button" id="bSair">Sair</button></div>
   </div>
-  <nav class="wrap tabs" id="tabs">
-   <button type="button" data-v="clientes" class="on">Clientes</button>
-   <button type="button" data-v="equipe" data-g>Equipe</button>
-   <button type="button" data-v="arquivos" data-g>Arquivos</button>
+  <nav class="wrap tabs" id="tabs" hidden>
+   <a href="#inicio" class="volta">← Início</a>
   </nav>
-  <div class="wrap"><div class="stats" id="stats"></div></div>
+  <div class="wrap" id="statsBox" hidden><div class="stats" id="stats"></div></div>
  </header>
 
- <main class="wrap" id="v-clientes">
+ <main id="v-inicio">
+  <section class="hero" id="hero"><div class="wrap hero-in">
+   <div class="hero-txt"><p class="hoje" id="hoje"></p><h2 id="ola">Olá</h2><p>Tudo da <span data-sub></span> em um só lugar.</p></div>
+   <div class="kpis" id="kpis"></div>
+  </div></section>
+  <div class="wrap home">
+   <a class="destaque" href="#oportunidades" id="destaque"></a>
+   <h3 class="sec">Módulos</h3>
+   <div class="mods" id="mods"></div>
+  </div>
+ </main>
+
+ <main class="wrap" id="v-modulo" hidden>
+  <div class="breve" id="breve"></div>
+ </main>
+
+ <main class="wrap" id="v-clientes" hidden>
   <div class="bar">
    <input id="q" type="search" placeholder="Buscar cliente, telefone ou anotação">
    <select id="fAt" aria-label="Filtrar por colaborador" data-g></select>
@@ -65,7 +79,7 @@
 
  <main class="wrap" id="v-equipe" hidden>
   <h2>Equipe</h2>
-  <p class="note">Quem cria o login entra como colaborador aguardando liberação. Libere, defina o papel ou bloqueie o acesso.</p>
+  <p class="note">Vale para o Charles inteiro. Quem cria o login entra como colaborador aguardando liberação. Libere, defina o papel ou bloqueie o acesso.</p>
   <div class="list" id="equipe"></div>
  </main>
 
